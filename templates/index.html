@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentiment Analyzer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: linear-gradient(135deg, #191a1a 0%, #eef1f5 100%);
+        min-height: 1000vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 16px 40px;
+    }
+
+    /* ---------- Top Navigation ---------- */
+    .navbar {
+        width: 100%;
+        max-width: 1040px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px 4px;
+    }
+
+    .navbar .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size:22px;
+        color: #e4e4ed;
+    }
+
+    .navbar .brand .icon { font-size: 22px; }
+
+    .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        color: #c79a2e;
+        background: #fff;
+        border: 1.5px solid #e6cf8a;
+        padding: 10px 20px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(199,154,46,0.15);
+        transition: 0.2s ease;
+    }
+
+    .nav-link:hover {
+        background: linear-gradient(135deg, #e0bb4f, #c79a2e);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(199,154,46,0.35);
+        transform: translateY(-1px);
+    }
+
+    /* ---------- Main Container ---------- */
+    .container {
+        width: 100%;
+        max-width: 1040px;
+    }
+
+    .card {
+        background: #eaeeea;
+        border-radius: 22px;
+        box-shadow: 0 12px 40px rgb(108, 108, 115);
+        padding: 48px 56px;
+    }
+
+    .header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 4px;
+    }
+
+    .header .icon { font-size: 32px; }
+
+    .header h1 {
+        font-size: clamp(22px, 3vw, 28px);
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 0;
+    }
+
+    .subtitle {
+        font-size: 14.5px;
+        color: #9a9aa5;
+        margin: 6px 0 32px 46px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #555;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 18px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e5eb;
+        font-size: 15px;
+        font-family: inherit;
+        resize: vertical;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        background: #fafbfc;
+    }
+
+    textarea:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+        background: #fff;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 18px;
+        padding: 16px;
+        background: linear-gradient(135deg, #e0bb4f, #c79a2e);
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s;
+        box-shadow: 0 4px 14px rgba(199,154,46,0.35);
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(199,154,46,0.45);
+    }
+
+    button:active { transform: translateY(0); }
+
+    .result-card {
+        margin-top: 28px;
+        padding: 22px 26px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fafafa;
+        border: 1px solid #eee;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .result-label {
+        font-size: 13px;
+        color: #888;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+
+    .result-value {
+        font-size: 19px;
+        font-weight: 700;
+        padding: 7px 18px;
+        border-radius: 22px;
+    }
+
+    .Negative { background: #fdeaea; color: #d33b3b; }
+    .Positive { background: #e6f6ea; color: #1e8e3e; }
+    .Neutral  { background: #fff4e0; color: #c9851f; }
+
+    .chart-section {
+        margin-top: 28px;
+        background: #fafafa;
+        border: 1px solid #eee;
+        border-radius: 16px;
+        padding: 26px 26px 18px;
+    }
+
+    .chart-section h3 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin: 0 0 18px 0;
+    }
+
+    .chart-box {
+        width: 100%;
+        height: 380px;
+    }
+
+    .legend {
+        display: flex;
+        justify-content: center;
+        gap: 22px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        color: #777;
+        font-weight: 600;
+    }
+
+    .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .dot.neg { background: #e25555; }
+    .dot.neu { background: #f0ad4e; }
+    .dot.pos { background: #2bab5b; }
+
+    .footer-note {
+        margin-top: 24px;
+        text-align: center;
+        font-size: 12px;
+        color: #b3b3bd;
+    }
+
+    @media (max-width: 480px) {
+        .navbar { padding: 16px 4px; }
+        .card { padding: 22px; border-radius: 16px; }
+        .subtitle { margin-left: 0; }
+        .result-card { padding: 16px 18px; }
+        .chart-box { height: 300px; }
+        textarea { min-height: 90px; }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="brand">
+        <span class="icon">🧠</span>
+        Sentiment Analyzer
+    </div>
+    <a href="/dashboard" class="nav-link">📊 View Dashboard</a>
+</div>
+
+<div class="container">
+    <div class="card">
+
+        <div class="header">
+            <span class="icon">🧠</span>
+            <h1>Sentiment Analyzer</h1>
+        </div>
+        <p class="subtitle">NLP-powered text sentiment classification</p>
+
+        <form method="POST">
+            <label for="text">Enter text to analyze</label>
+            <textarea id="text" name="text" placeholder="Type or paste a sentence...">{{ text }}</textarea>
+            <button type="submit">Analyze Sentiment</button>
+        </form>
+
+        {% if result %}
+        <div class="result-card">
+            <span class="result-label">Result</span>
+            <span class="result-value {{ result }}">{{ result }}</span>
+        </div>
+        {% endif %}
+
+        <div class="chart-section">
+            <h3>Sentiment Distribution</h3>
+            <div class="chart-box">
+                <canvas id="chart"></canvas>
+            </div>
+            <div class="legend">
+                <span class="legend-item"><span class="dot neg"></span>Negative</span>
+                <span class="legend-item"><span class="dot neu"></span>Neutral</span>
+                <span class="legend-item"><span class="dot pos"></span>Positive</span>
+            </div>
+        </div>
+
+        <p class="footer-note">Powered by NLP · Built with Flask & Chart.js</p>
+
+    </div>
+</div>
+
+<script>
+    const chartData = JSON.parse('{{ counts | tojson | safe }}');
+
+    const colorMap = {
+        Negative: '#e25555',
+        Neutral:  '#f0ad4e',
+        Positive: '#2bab5b'
+    };
+
+    const labels = Object.keys(chartData);
+    const values = Object.values(chartData);
+    const colors = labels.map(l => colorMap[l] || '#999999');
+
+    new Chart(document.getElementById('chart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Sentiment Count',
+                data: values,
+                backgroundColor: colors,
+                borderRadius: 8,
+                barThickness: 'flex',
+                maxBarThickness: 90
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1a1a2e',
+                    padding: 10,
+                    cornerRadius: 8
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#eef0f3' },
+                    ticks: { stepSize: 1, color: '#999', font: { size: 13 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#999', font: { size: 13 } }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

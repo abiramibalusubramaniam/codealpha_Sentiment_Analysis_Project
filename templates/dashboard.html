@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sentiment Analysis Dashboard</title>
+<style>
+    :root {
+        --gold: #D4AF37;
+        --bg: #f4e9e9;
+        --card: #1e1e1e;
+        --text: #f1f1f1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background-color: var(--card);
+        padding: 20px 40px;
+        border-bottom: 2px solid var(--gold);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    header h1 {
+        color: var(--gold);
+        margin: 0;
+        font-size: 24px;
+    }
+
+    header a {
+        color: var(--gold);
+        text-decoration: none;
+        border: 1.5px solid var(--gold);
+        background: #1e1e1e;
+        padding: 9px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    header a:hover {
+        background: linear-gradient(135deg, #e0bb4f, #c79a2e);
+        color: #1a1a2e;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background-color: var(--card);
+        border: 1px solid var(--gold);
+        border-radius: 10px;
+        padding: 18px 24px;
+        flex: 1;
+        min-width: 160px;
+        text-align: center;
+    }
+
+    .stat-card h3 {
+        margin: 0 0 6px 0;
+        color: var(--gold);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-card p {
+        margin: 0;
+        font-size: 26px;
+        font-weight: bold;
+    }
+
+    .stat-card span {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        color: #aaaaaa;
+    }
+
+    .chart-card {
+        background-color: var(--card);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border: 1px solid #333;
+    }
+
+    .chart-card h2 {
+        color: var(--gold);
+        font-size: 18px;
+        margin-top: 0;
+        border-bottom: 1px solid #333;
+        padding-bottom: 10px;
+    }
+
+    .chart-card img {
+        width: 100%;
+        border-radius: 6px;
+        background-color: #fff;
+    }
+
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: var(--text);
+    }
+
+    .comparison-table th, .comparison-table td {
+        padding: 10px;
+        text-align: center;
+        border: 1px solid #333;
+    }
+
+    .comparison-table th {
+        background-color: #2a2a2a;
+        color: var(--gold);
+    }
+
+    .error-box {
+        background-color: #3a1f1f;
+        border: 1px solid #b33;
+        color: #f5c2c2;
+        padding: 20px;
+        border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📊 Sentiment Analysis Dashboard</h1>
+    <a href="/">← Back to Analyzer</a>
+</header>
+
+<div class="container">
+
+    {% if summary.error %}
+        <div class="error-box">
+            ⚠️ {{ summary.error }}. Make sure your dataset file exists at <code>dataset/reviews_cleaned.csv</code>.
+        </div>
+    {% else %}
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Reviews</h3>
+                <p>{{ summary.total_reviews }}</p>
+            </div>
+            {% for label, count in summary.sentiment_counts.items() %}
+            <div class="stat-card">
+                <h3>{{ label }}</h3>
+                <p>{{ count }}</p>
+                <span>{{ summary.sentiment_percentages[label] }}%</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="chart-card">
+            <h2>😊 Sentiment Distribution</h2>
+            <img src="{{ url_for('static', filename='charts/sentiment_distribution.png') }}" alt="Sentiment Distribution">
+        </div>
+
+        {% if summary.has_rating %}
+        <div class="chart-card">
+            <h2>⭐ Rating Distribution</h2>
+            <img src="{{ url_for('static', filename='charts/rating_distribution.png') }}" alt="Rating Distribution">
+        </div>
+        {% endif %}
+
+        <div class="chart-card">
+            <h2>☁️ Word Cloud</h2>
+            <img src="{{ url_for('static', filename='charts/wordcloud.png') }}" alt="Word Cloud">
+        </div>
+
+        <div class="chart-card">
+            <h2>🔝 Top 20 Most Frequent Words</h2>
+            <img src="{{ url_for('static', filename='charts/top_words.png') }}" alt="Top 20 Words">
+        </div>
+
+        {% if summary.has_comparison %}
+        <div class="chart-card">
+            <h2>🎯 Actual vs Predicted Sentiment</h2>
+            <img src="{{ url_for('static', filename='charts/actual_vs_predicted.png') }}" alt="Actual vs Predicted Heatmap">
+            <div style="margin-top: 20px; overflow-x:auto;">
+                {{ summary.comparison_table | safe }}
+            </div>
+        </div>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
